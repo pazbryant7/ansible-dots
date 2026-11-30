@@ -23,9 +23,7 @@
       # ==========================================
       - pipewire
       - pavucontrol
-      - mpd
       - mpc
-      - ncmpcpp
       - mpv
       - yt-dlp
 

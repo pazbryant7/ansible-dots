@@ -18,9 +18,7 @@
       - wireplumber
       - btop
       - pavucontrol
-      - mpd
       - mpc
-      - ncmpcpp
       - mpv
       - yt-dlp
 
