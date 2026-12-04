@@ -25,7 +25,15 @@
   vars:
     stable: "github:NixOS/nixpkgs/nixos-26.05"
     unstable: "github:NixOS/nixpkgs/nixos-unstable"
-    pkgs:
+    nixpkgs_packages:
+      - opencode
+      - brave-origin
+      - bitwarden-cli
+    # Entries install by default; `enabled` supports package-specific opt-ins.
+    nixpkgs_impure_packages:
+      - name: ventoy
+        enabled: "{{ install_ventoy | bool }}"
+    nix_flake_packages:
       - name: st
         installable: github:pazbryant7/st
       - name: dwm
@@ -63,32 +71,29 @@
           {{ (services_installed_profiles.stdout | from_json).elements |
           default({}) }}
 
-    - name: Install flakes
-      ansible.builtin.command:
-        "nix profile add --refresh {{ item.installable }}"
-      loop: "{{ pkgs }}"
-      when: item.name not in services_installed_profile_elements
-      changed_when: true
-
-    - name: Install Nix packages (no special flags needed)
+    - name: Install regular Nixpkgs packages
       ansible.builtin.command: "nix profile add nixpkgs#{{ item }}"
-      loop:
-        - opencode
-        - brave-origin
-        - bitwarden-cli
+      loop: "{{ nixpkgs_packages }}"
       when: item not in services_installed_profile_elements
       changed_when: true
 
-    - name: Install Ventoy (unfree + insecure)
-      ansible.builtin.command: "nix profile add nixpkgs#{{ item }} --impure"
-      loop:
-        - ventoy
+    - name: Install impure Nixpkgs packages
+      ansible.builtin.command:
+        "nix profile add nixpkgs#{{ item.name }} --impure"
+      loop: "{{ nixpkgs_impure_packages }}"
       when:
-        - install_ventoy | bool
-        - item not in services_installed_profile_elements
+        - item.enabled | default(true) | bool
+        - item.name not in services_installed_profile_elements
       environment:
         NIXPKGS_ALLOW_UNFREE: "1"
         NIXPKGS_ALLOW_INSECURE: "1"
+      changed_when: true
+
+    - name: Install packages from GitHub flakes
+      ansible.builtin.command:
+        "nix profile add --refresh {{ item.installable }}"
+      loop: "{{ nix_flake_packages }}"
+      when: item.name not in services_installed_profile_elements
       changed_when: true
 
 - name: Create hourly cron task for the regular user
