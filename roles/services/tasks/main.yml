@@ -40,6 +40,8 @@
         installable: github:pazbryant7/dwm
       - name: slstatus
         installable: github:pazbryant7/slstatus
+      - name: helium-browser-nix-flake
+        installable: github:schembriaiden/helium-browser-nix-flake
   environment:
     NIX_REMOTE: daemon
   block:
