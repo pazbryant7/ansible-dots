@@ -33,6 +33,8 @@
     nixpkgs_impure_packages:
       - name: ventoy
         enabled: "{{ install_ventoy | bool }}"
+      - name: claude-code
+        enabled: "{{ install_ventoy | bool }}"
     nix_flake_packages:
       - name: st
         installable: github:pazbryant7/st
