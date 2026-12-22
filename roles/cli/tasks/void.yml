@@ -13,6 +13,7 @@
       - unrar
       - unzip
       - aria2
+      - udisks2
       - xdg-utils
       - xdg-user-dirs
       - xdg-desktop-portal
@@ -33,6 +34,7 @@
       - fd
       - bat
       - fzf
+      - zoxide
       - bottom
       - dragon
       - ripgrep
@@ -51,12 +53,15 @@
       - trash-cli
       - hyperfine
       - ImageMagick
+      - speedtest-cli
       - translate-shell
 
       # ==========================================
       # Development & Version Control
       # ==========================================
+      - lua
       - git
+      - dbeaver
       - lazygit
       - jujutsu
       - github-cli
@@ -91,6 +96,8 @@
       # Desktop Environment, Theming & Appearance
       # ==========================================
       - rofi
+      - qt6ct
+      - dconf
       - dunst
       - firefox
       - alacritty

@@ -9,6 +9,7 @@
       - lsof
       - curl
       - unzip
+      - udisks2
       - xdg-utils
       - android-tools
 
@@ -30,6 +31,7 @@
       - fd
       - bat
       - fzf
+      - zoxide
       - ripgrep
       - fastfetch
 
@@ -42,12 +44,14 @@
       - trash-cli
       - hyperfine
       - imagemagick
+      - speedtest-cli
 
       # ==========================================
       # Development & Version Control
       # ==========================================
       - git
       - just
+      - dbeaver
       - lazygit
       - jujutsu
       - github-cli
@@ -88,6 +92,7 @@
       # Desktop Environment, Theming & Appearance
       # ==========================================
       - rofi
+      - dconf
       - dunst
       - qt6ct
       - alacritty
