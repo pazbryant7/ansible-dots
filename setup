@@ -95,55 +95,27 @@ else
 fi
 
 [ -n "$os" ] || die "Could not detect OS"
-command -v sudo >/dev/null 2>&1 || die "sudo is required to install and enable Nix"
-
 case "$os" in
-arch)
-  info "Installing Nix with pacman..."
-  sudo pacman -S --needed --noconfirm nix || die "Pacman failed to install Nix"
-  info "Enabling the Nix daemon service..."
-  sudo systemctl enable --now nix-daemon.service || die "Failed to enable Nix daemon"
-  ;;
-void)
-  info "Installing Nix with xbps..."
-  sudo xbps-install -S -y nix || die "XBPS failed to install Nix"
-  nix_service_dir="/etc/sv/nix-daemon"
-  nix_service_link="/var/service/nix-daemon"
-  nix_service_name="nix-daemon"
-  ;;
-*)
-  die "Unsupported OS '$os'"
-  ;;
+arch) install_ansible="sudo pacman -S --needed --noconfirm ansible" ;;
+void) install_ansible="sudo xbps-install -S -y ansible" ;;
+*) die "Unsupported OS '$os'" ;;
 esac
 
-command -v nix >/dev/null 2>&1 || die "Nix is unavailable after installation"
+if ! command -v ansible-playbook >/dev/null 2>&1 || ! command -v ansible-galaxy >/dev/null 2>&1; then
+  command -v sudo >/dev/null 2>&1 || die "sudo is required to install Ansible"
+  info "Installing Ansible with the system package manager..."
+  $install_ansible || die "Failed to install Ansible"
+fi
 
-case "$os" in
-arch)
-  sudo systemctl is-active --quiet nix-daemon.service || die "Nix daemon is not active"
-  ;;
-void)
-  [ -d "$nix_service_dir" ] || die "Nix service directory '$nix_service_dir' is missing"
-
-  if [ ! -L "$nix_service_link" ]; then
-    [ ! -e "$nix_service_link" ] || die "Nix service path '$nix_service_link' is not a symlink"
-    info "Enabling the Nix daemon service..."
-    sudo ln -s "$nix_service_dir" "$nix_service_link" || die "Failed to enable the Nix daemon"
-  fi
-
-  sudo sv up "$nix_service_name" || die "Failed to start the Nix daemon"
-  ;;
-esac
-export NIX_REMOTE=daemon
+command -v ansible-playbook >/dev/null 2>&1 || die "ansible-playbook is unavailable after installation"
+command -v ansible-galaxy >/dev/null 2>&1 || die "ansible-galaxy is unavailable after installation"
 
 info "Installing common Galaxy collections..."
-nix --extra-experimental-features 'nix-command flakes' develop -c \
-  ansible-galaxy collection install -r requirements/common.yml >/dev/null || die "Failed to install common collections"
+ansible-galaxy collection install -r requirements/common.yml >/dev/null || die "Failed to install common collections"
 
 if [ -f "requirements/${os}.yml" ]; then
   info "Installing Galaxy collections for $os..."
-  nix --extra-experimental-features 'nix-command flakes' develop -c \
-    ansible-galaxy collection install -r "requirements/${os}.yml" >/dev/null || die "Failed to install OS-specific collections"
+  ansible-galaxy collection install -r "requirements/${os}.yml" >/dev/null || die "Failed to install OS-specific collections"
 fi
 
 while true; do
@@ -158,8 +130,7 @@ done
 
 info "Running playbook for OS: $os with display_server: $ds"
 
-nix --extra-experimental-features 'nix-command flakes' develop -c \
-  ansible-playbook "$PLAYBOOK" \
+ansible-playbook "$PLAYBOOK" \
   --become-password-file="$BECOME_FILE" \
   --vault-password-file="$VAULT_FILE" \
   --extra-vars "display_server=$ds" || die "Ansible playbook execution failed!"

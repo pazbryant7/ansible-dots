@@ -2,13 +2,17 @@
 
 ## Environment and Checks
 
-- Run development commands through the flake, e.g. `nix develop -c ansible-lint`
-  or `nix develop -c ansible-playbook --syntax-check local.yml`; do not install
-  tooling outside Nix for repository work.
-- `nix develop` provides Ansible, `ansible-lint`, `shellcheck`, `shfmt`,
-  `oxfmt`, `typos`, and the YAML language server. GitHub Actions runs the same
+- Ansible comes from the system package manager (`setup` installs it with xbps
+  or pacman when missing). Run checks directly, e.g. `ansible-lint` or
+  `ansible-playbook --syntax-check local.yml`, with `shellcheck`, `shfmt`,
+  `oxfmt`, and `typos` from the system or Mason. GitHub Actions runs the same
   static checks; no privileged integration test runner is configured.
-- Format Nix with `nix fmt`; Oxfmt uses `.oxfmtrc.json` (80-column width).
+- Oxfmt uses `.oxfmtrc.json` (80-column width).
+- Keep installs minimal and in the role that needs them: X11-only tools (st,
+  dwm, slstatus and their build toolchain) belong to the `xorg` display role;
+  display-agnostic user tools belong to `cli`. Software missing from the distro
+  repositories uses the upstream's own documented installer, not a third-party
+  package manager.
 
 ## Playbook Model
 
