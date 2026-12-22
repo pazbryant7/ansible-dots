@@ -21,45 +21,45 @@
       # ==========================================
       # Audio & Multimedia Stack
       # ==========================================
-      - pipewire
-      - pavucontrol
       - mpc
       - mpv
       - yt-dlp
+      - pipewire
+      - pavucontrol
 
       # ==========================================
       # Modern CLI Upgrades (Rust/Go Alternatives)
       # ==========================================
-      - bat
       - fd
-      - ripgrep
+      - bat
       - fzf
       - bottom
-      - fastfetch
-      - tealdeer
       - dragon
+      - ripgrep
+      - tealdeer
+      - fastfetch
 
       # ==========================================
       # General Terminal Utilities
       # ==========================================
+      - jq
+      - xsv
       - tmux
       - tree
       - less
+      - chafa
       - trash-cli
-      - translate-shell
-      - jq
-      - xsv
       - hyperfine
       - ImageMagick
-      - chafa
+      - translate-shell
 
       # ==========================================
       # Development & Version Control
       # ==========================================
       - git
-      - github-cli
       - lazygit
       - jujutsu
+      - github-cli
       - lazydocker
       - tree-sitter-cli
 
@@ -90,14 +90,14 @@
       # ==========================================
       # Desktop Environment, Theming & Appearance
       # ==========================================
-      - alacritty
       - rofi
       - dunst
+      - firefox
+      - alacritty
       - gammastep
       - breeze-gtk
       - breeze-icons
       - lxappearance
-      - firefox
 
       # ==========================================
       # Fonts

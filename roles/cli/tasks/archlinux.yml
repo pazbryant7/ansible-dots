@@ -15,31 +15,31 @@
       # ==========================================
       # Audio & Multimedia Stack
       # ==========================================
-      - pipewire
-      - pipewire-pulse
-      - wireplumber
-      - btop
-      - pavucontrol
       - mpc
       - mpv
+      - btop
       - yt-dlp
+      - pipewire
+      - wireplumber
+      - pavucontrol
+      - pipewire-pulse
 
       # ==========================================
       # Modern CLI Upgrades (Rust/Go Alternatives)
       # ==========================================
-      - bat
       - fd
-      - ripgrep
+      - bat
       - fzf
+      - ripgrep
       - fastfetch
 
       # ==========================================
       # General Terminal Utilities
       # ==========================================
+      - jq
       - tmux
       - less
       - trash-cli
-      - jq
       - hyperfine
       - imagemagick
 
@@ -47,10 +47,10 @@
       # Development & Version Control
       # ==========================================
       - git
-      - github-cli
+      - just
       - lazygit
       - jujutsu
-      - just
+      - github-cli
       - tree-sitter-cli
 
       # ==========================================
@@ -64,8 +64,8 @@
       # ==========================================
       - lf
       - rsync
-      - rclone
       - aria2
+      - rclone
       - qbittorrent
 
       # ==========================================
@@ -79,19 +79,19 @@
       # ==========================================
       # Security & Dotfiles
       # ==========================================
+      - stow
       - gopass
       - pinentry
       - oath-toolkit
-      - stow
 
       # ==========================================
       # Desktop Environment, Theming & Appearance
       # ==========================================
-      - alacritty
       - rofi
       - dunst
-      - gammastep
       - qt6ct
+      - alacritty
+      - gammastep
       - breeze-gtk
       - breeze-icons
 
