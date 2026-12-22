@@ -107,6 +107,14 @@
       - lxappearance
 
       # ==========================================
+      # Aeri (ytm-rs) Libraries
+      # ==========================================
+      - alsa-lib
+      - libwebkit2gtk41
+      - libxkbcommon-x11
+      - desktop-file-utils
+
+      # ==========================================
       # Fonts
       # ==========================================
       - terminus-font

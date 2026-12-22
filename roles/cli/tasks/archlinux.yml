@@ -101,6 +101,16 @@
       - breeze-icons
 
       # ==========================================
+      # Aeri (ytm-rs) Libraries
+      # ==========================================
+      - gtk3
+      - alsa-lib
+      - webkit2gtk-4.1
+      - gst-plugins-good
+      - libxkbcommon-x11
+      - desktop-file-utils
+
+      # ==========================================
       # Fonts
       # ==========================================
       - terminus-font

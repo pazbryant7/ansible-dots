@@ -102,11 +102,12 @@ provisioning or service activation.
 
 Software that the distro repositories lack is installed with each upstream's
 documented method. The `cli` role installs Claude Code (native installer,
-self-updating), opencode (official installer, `opencode upgrade`), and the
-Bitwarden CLI (official standalone binary, refreshed to the latest release on
-each run) into `~/.local/bin` or `~/.opencode/bin`. The `xorg` role clones `st`,
-`dwm`, and `slstatus`, installs only the compiler and X11 headers they need, and
-runs `make install` into `/usr/local`.
+self-updating), Aeri (official installer, self-updating), opencode (official
+installer, `opencode upgrade`), and the Bitwarden CLI (official standalone
+binary, refreshed to the latest release on each run) into `~/.local/bin` or
+`~/.opencode/bin`. The `xorg` role clones `st`, `dwm`, and `slstatus`, installs
+only the compiler and X11 headers they need, and runs `make install` into
+`/usr/local`.
 
 ## Containers
 

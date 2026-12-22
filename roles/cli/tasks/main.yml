@@ -36,6 +36,15 @@
         executable: /bin/bash
         creates: "{{ ansible_user_dir }}/.opencode/bin/opencode"
 
+    - name: Install Aeri (ytm-rs) with its official installer
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail && curl -fsSL
+          https://raw.githubusercontent.com/grapedjuice/ytm-rs/main/linux/install.sh
+          | sh
+        executable: /bin/bash
+        creates: "{{ ansible_user_dir }}/.local/lib/ytm-rs/ytm-rs"
+
     - name: Resolve the latest Bitwarden CLI release
       ansible.builtin.uri:
         url: https://vault.bitwarden.com/download/?app=cli&platform=linux
