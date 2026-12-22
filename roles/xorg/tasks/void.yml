@@ -11,6 +11,7 @@
           - picom
           - xinit
           - xclip
+          - xprop
           - xcolor
           - xrandr
           - xdotool

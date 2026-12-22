@@ -9,6 +9,7 @@
           - xclip
           - xdotool
           - xorg-xev
+          - xorg-xprop
           - xorg-xinit
           - xorg-xrandr
           - xorg-server
