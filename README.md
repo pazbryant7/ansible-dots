@@ -7,7 +7,7 @@ runit.
 
 Arch support targets a fresh, already booted Arch installation. It is not an
 in-place Artix-to-Arch conversion tool. The Arch roles use `systemd_service` for
-`sshd`, Nix, Cronie, Docker, Chrony, UFW, and the weekly `fstrim.timer`. Systemd
+`sshd`, Cronie, Docker, Chrony, UFW, and the weekly `fstrim.timer`. Systemd
 provides logind and journald; Elogind and Socklog are not installed.
 
 The `system` and `drivers` roles support GRUB and `mkinitcpio` by default. Set
@@ -29,11 +29,10 @@ The playbook clones `dotfiles`, `nvim`, and other repositories beside the
 ./setup
 ```
 
-On Arch, `setup` installs Nix with Pacman and enables `nix-daemon.service`. On
-Void, it retains the native Runit daemon setup. It creates
+`setup` installs Ansible with Pacman or XBPS when it is missing. It creates
 `.secrets/.passphrase` and `.secrets/.become_password` only when absent,
 enforces mode `0600` on every run, installs Galaxy collections, and runs
-`local.yml`. Ansible is provided by this repository's Nix flake.
+`local.yml`.
 
 Secret material in `.secrets/` is required by several roles. Do not commit,
 print, or mount it in test containers. The first successful run asks for a
@@ -50,7 +49,7 @@ Pass tags to run a focused set of target roles. Tags replace the default target
 role list, while bootstrap roles and `xorg` still run:
 
 ```sh
-nix develop -c ansible-playbook local.yml --tags cli
+ansible-playbook local.yml --tags cli
 ```
 
 OS-specific task files use `void.yml` and `archlinux.yml`, matching Ansible's
@@ -62,7 +61,7 @@ Dotfile Stow adoption is disabled. Resolve conflicts manually, or explicitly
 enable it after a backup:
 
 ```sh
-nix develop -c ansible-playbook local.yml -e dotfiles_adopt=true
+ansible-playbook local.yml -e dotfiles_adopt=true
 ```
 
 Replacing an existing `~/.config/nvim` directory also requires
@@ -74,8 +73,8 @@ local copy.
 The firewall defaults preserve the prior LAN, Docker-network, torrent, and SSH
 policy, but expose `ufw_lan_cidr`, `ufw_docker_cidr`, and `ufw_ssh_port` as
 variables. The Docker group is root-equivalent access to the local daemon; set
-`manage_docker_group=false` to opt out. Ventoy is no longer installed by default
-because it needs an insecure Nix package; use `install_ventoy=true` to allow it.
+`manage_docker_group=false` to opt out. Ventoy is not installed by default; use
+`install_ventoy=true` to unpack its latest release into `/opt/ventoy`.
 
 `backup-notes` reads repository paths from `/etc/backup-notes.conf`, generated
 from `backup_notes_repositories`. It serializes runs, reports missing or
@@ -83,22 +82,31 @@ diverged repositories, and only pushes; it never pulls or resolves conflicts.
 
 ## Checks
 
-Run repository tooling through the flake. Galaxy collections are needed before
-the Ansible checks:
+Install the tooling with the system package manager (or Mason). Galaxy
+collections are needed before the Ansible checks:
 
 ```sh
-nix develop -c ansible-galaxy collection install -r requirements/common.yml
-nix develop -c ansible-playbook --syntax-check local.yml
-nix develop -c ansible-lint
-nix develop -c shellcheck setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
-nix develop -c shfmt -d setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
-nix develop -c oxfmt --check AGENTS.md README.md TODO.md .github/workflows/checks.yml group_vars/all.yml local.yml pre_tasks/whoami.yml requirements/common.yml requirements/arch.yml requirements/void.yml 'roles/**/*.yml' 'docker/**/*.yml'
-nix develop -c typos
-nix fmt -- --ci
+ansible-galaxy collection install -r requirements/common.yml
+ansible-playbook --syntax-check local.yml
+ansible-lint
+shellcheck setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
+shfmt -d setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
+oxfmt --check AGENTS.md README.md TODO.md .github/workflows/checks.yml group_vars/all.yml local.yml pre_tasks/whoami.yml requirements/common.yml requirements/arch.yml requirements/void.yml 'roles/**/*.yml' 'docker/**/*.yml'
+typos
 ```
 
 GitHub Actions runs the same static checks. It intentionally does not run
 provisioning or service activation.
+
+## Upstream Tools
+
+Software that the distro repositories lack is installed with each upstream's
+documented method. The `cli` role installs Claude Code (native installer,
+self-updating), opencode (official installer, `opencode upgrade`), and the
+Bitwarden CLI (official standalone binary, refreshed to the latest release on
+each run) into `~/.local/bin` or `~/.opencode/bin`. The `xorg` role clones `st`,
+`dwm`, and `slstatus`, installs only the compiler and X11 headers they need, and
+runs `make install` into `/usr/local`.
 
 ## Containers
 
