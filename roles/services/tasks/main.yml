@@ -23,8 +23,10 @@
 
 - name: Set up Nix
   vars:
-    stable: "github:NixOS/nixpkgs/nixos-26.05"
-    unstable: "github:NixOS/nixpkgs/nixos-unstable"
+    # Channel tarballs come from the NixOS CDN; GitHub archive downloads stall.
+    # Keep in sync with dotfiles/.config/nix/registry.json.
+    stable: "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst"
+    unstable: "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
     nixpkgs_packages:
       - opencode
       - brave-origin
@@ -34,7 +36,6 @@
       - name: ventoy
         enabled: "{{ install_ventoy | bool }}"
       - name: claude-code
-        enabled: "{{ install_ventoy | bool }}"
     nix_flake_packages:
       - name: st
         installable: github:pazbryant7/st
@@ -47,14 +48,23 @@
   environment:
     NIX_REMOTE: daemon
   block:
-    - name: Enable experimental features
+    - name: Configure the Nix daemon
       become: true
-      ansible.builtin.lineinfile:
-        path: /etc/nix/nix.conf
-        line: "experimental-features = nix-command flakes"
-        create: true
+      ansible.builtin.copy:
+        content: |
+          build-users-group = nixbld
+          experimental-features = nix-command flakes
+          sandbox = true
+          max-jobs = auto
+          trusted-users = root {{ host_user }}
+        dest: /etc/nix/nix.conf
+        owner: root
+        group: root
         mode: "0644"
       notify: "restart nix-daemon"
+
+    - name: Apply Nix daemon settings before installing packages
+      ansible.builtin.meta: flush_handlers
 
     - name: Pin unstable (default for bare nixpkgs#)
       ansible.builtin.command: "nix registry add nixpkgs {{ unstable }}"
