@@ -9,3 +9,100 @@
     owner: root
     group: root
     mode: "0644"
+
+- name: Install upstream user tools
+  become: false
+  vars:
+    cli_user_bin: "{{ ansible_user_dir }}/.local/bin"
+  block:
+    - name: Ensure the user bin directory exists
+      ansible.builtin.file:
+        path: "{{ cli_user_bin }}"
+        state: directory
+        mode: "0755"
+
+    - name: Install Claude Code with its native installer
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
+        executable: /bin/bash
+        creates: "{{ cli_user_bin }}/claude"
+
+    # Without --no-modify-path it appends to the stowed .zshrc
+    - name: Install opencode with its official installer
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail && curl -fsSL https://opencode.ai/install | bash -s --
+          --no-modify-path
+        executable: /bin/bash
+        creates: "{{ ansible_user_dir }}/.opencode/bin/opencode"
+
+    - name: Resolve the latest Bitwarden CLI release
+      ansible.builtin.uri:
+        url: https://vault.bitwarden.com/download/?app=cli&platform=linux
+        method: HEAD
+        follow_redirects: none
+        status_code: 302
+      register: cli_bw_release
+
+    - name: Read the installed Bitwarden CLI version
+      ansible.builtin.command: "{{ cli_user_bin }}/bw --version"
+      register: cli_bw_installed
+      changed_when: false
+      failed_when: false
+
+    - name: Install the latest Bitwarden CLI
+      vars:
+        cli_bw_latest: >-
+          {{ cli_bw_release.location | regex_search('cli-v([0-9.]+)', '\\1') |
+          first }}
+      when: cli_bw_installed.stdout | default('') | trim != cli_bw_latest
+      block:
+        - name: Download the Bitwarden CLI {{ cli_bw_latest }}
+          ansible.builtin.get_url:
+            url: "{{ cli_bw_release.location }}"
+            dest: "/tmp/bw-{{ cli_bw_latest }}.zip"
+            mode: "0600"
+
+        - name: Unpack the Bitwarden CLI into the user bin directory
+          ansible.builtin.unarchive:
+            src: "/tmp/bw-{{ cli_bw_latest }}.zip"
+            dest: "{{ cli_user_bin }}"
+            include:
+              - bw
+            mode: "0755"
+            remote_src: true
+
+        - name: Remove the Bitwarden CLI download
+          ansible.builtin.file:
+            path: "/tmp/bw-{{ cli_bw_latest }}.zip"
+            state: absent
+
+- name: Install Ventoy from its official release tarball
+  become: true
+  when: install_ventoy | bool
+  block:
+    - name: Resolve the latest Ventoy release
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/ventoy/Ventoy/releases/latest
+        return_content: true
+      register: cli_ventoy_release
+
+    - name: Unpack Ventoy into /opt
+      vars:
+        cli_ventoy_version:
+          "{{ cli_ventoy_release.json.tag_name | regex_replace('^v', '') }}"
+      block:
+        - name: Download and unpack Ventoy {{ cli_ventoy_version }}
+          ansible.builtin.unarchive:
+            src:
+              "https://github.com/ventoy/Ventoy/releases/download/v{{
+              cli_ventoy_version }}/ventoy-{{ cli_ventoy_version }}-linux.tar.gz"
+            dest: /opt
+            remote_src: true
+            creates: "/opt/ventoy-{{ cli_ventoy_version }}"
+
+        - name: Point /opt/ventoy at the current release
+          ansible.builtin.file:
+            src: "/opt/ventoy-{{ cli_ventoy_version }}"
+            dest: /opt/ventoy
+            state: link

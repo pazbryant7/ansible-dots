@@ -7,6 +7,8 @@
       # Core System and Hardware
       # ==========================================
       - lsof
+      - curl
+      - unzip
       - xdg-utils
       - android-tools
 
