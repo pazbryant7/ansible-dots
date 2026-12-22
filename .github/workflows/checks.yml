@@ -21,6 +21,9 @@ jobs:
           pipx install --include-deps ansible
           pipx install ansible-lint
 
+      - name: Create dummy vault password
+        run: echo ci >.secrets/.passphrase
+
       - name: Install Ansible collections
         run: ansible-galaxy collection install -r requirements/common.yml
 
