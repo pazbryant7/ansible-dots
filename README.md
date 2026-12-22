@@ -90,7 +90,7 @@ ansible-galaxy collection install -r requirements/common.yml
 ansible-playbook --syntax-check local.yml
 ansible-lint
 shellcheck setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
-shfmt -d setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
+shfmt -i 2 -d setup docker/entrypoint.sh roles/services/tasks/files/common/backup-notes roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
 oxfmt --check AGENTS.md README.md TODO.md .github/workflows/checks.yml group_vars/all.yml local.yml pre_tasks/whoami.yml requirements/common.yml requirements/arch.yml requirements/void.yml 'roles/**/*.yml' 'docker/**/*.yml'
 typos
 ```

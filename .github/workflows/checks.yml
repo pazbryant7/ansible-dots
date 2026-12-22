@@ -42,7 +42,7 @@ jobs:
 
       - name: Check shell formatting
         run: >-
-          shfmt -d setup docker/entrypoint.sh
+          shfmt -i 2 -d setup docker/entrypoint.sh
           roles/services/tasks/files/common/backup-notes
           roles/sudo_scripts/tasks/files/common/usr/local/bin/system-cleanup
           roles/sudo_scripts/tasks/files/common/usr/local/bin/grub-update
