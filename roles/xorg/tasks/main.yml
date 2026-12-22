@@ -81,3 +81,54 @@
             path: "{{ item }}"
             state: absent
           loop: "{{ obsolete_system_files }}"
+
+- name: Build and install personal suckless tools
+  vars:
+    xorg_suckless_tools:
+      - st
+      - dwm
+      - slstatus
+  block:
+    - name: Clone suckless repositories
+      become: false
+      ansible.builtin.git:
+        repo: "git@personal.github:pazbryant7/{{ item }}.git"
+        dest: "{{ repos_path }}/{{ item }}"
+        version: main
+        update: false
+      loop: "{{ xorg_suckless_tools }}"
+      register: xorg_suckless_repos
+
+    - name: Check installed suckless binaries
+      ansible.builtin.stat:
+        path: "/usr/local/bin/{{ item }}"
+      loop: "{{ xorg_suckless_tools }}"
+      register: xorg_suckless_binaries
+
+    - name: Build suckless tools
+      become: false
+      ansible.builtin.command: make
+      args:
+        chdir: "{{ repos_path }}/{{ item.item }}"
+      loop: "{{ xorg_suckless_repos.results }}"
+      loop_control:
+        index_var: xorg_suckless_index
+        label: "{{ item.item }}"
+      when: >-
+        item.changed or not
+        xorg_suckless_binaries.results[xorg_suckless_index].stat.exists
+      changed_when: true
+
+    - name: Install suckless tools into /usr/local
+      become: true
+      ansible.builtin.command: make install
+      args:
+        chdir: "{{ repos_path }}/{{ item.item }}"
+      loop: "{{ xorg_suckless_repos.results }}"
+      loop_control:
+        index_var: xorg_suckless_index
+        label: "{{ item.item }}"
+      when: >-
+        item.changed or not
+        xorg_suckless_binaries.results[xorg_suckless_index].stat.exists
+      changed_when: true

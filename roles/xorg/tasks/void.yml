@@ -18,6 +18,15 @@
           - setxkbmap
           - screenkey
           - xorg-minimal
+
+          - gcc
+          - make
+          - pkg-config
+          - libX11-devel
+          - libXft-devel
+          - freetype-devel
+          - fontconfig-devel
+          - libXinerama-devel
         state: present
 
     - name: Remove Wayland-related packages (Void)

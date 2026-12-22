@@ -13,6 +13,15 @@
           - xorg-xrandr
           - xorg-server
           - xorg-xsetroot
+
+          - gcc
+          - make
+          - libx11
+          - libxft
+          - pkgconf
+          - freetype2
+          - fontconfig
+          - libxinerama
         state: present
 
     - name: Remove Wayland-related packages
