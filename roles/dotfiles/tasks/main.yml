@@ -24,21 +24,6 @@
       loop:
         - .config
 
-    # The services role pins the Nix registry before dotfiles are cloned, which
-    # leaves a regular file where stow needs to place its symlink.
-    - name: Check for a Nix registry written before stowing
-      ansible.builtin.stat:
-        path: "{{ ansible_user_dir }}/.config/nix/registry.json"
-      register: dotfiles_nix_registry
-
-    - name: Remove the pre-stow Nix registry
-      ansible.builtin.file:
-        path: "{{ ansible_user_dir }}/.config/nix/registry.json"
-        state: absent
-      when:
-        - dotfiles_nix_registry.stat.exists
-        - not dotfiles_nix_registry.stat.islnk
-
     - name: Stow dotfiles without adopting conflicting files
       ansible.builtin.command:
         cmd:

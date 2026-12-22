@@ -34,7 +34,6 @@ manage_grub: true
 # Docker group membership grants root-equivalent access to the local daemon.
 manage_docker_group: true
 
-# Ventoy currently requires an insecure Nix package and is therefore opt-in.
 install_ventoy: false
 
 # Keep the existing network policy configurable rather than hard-coding it in tasks.

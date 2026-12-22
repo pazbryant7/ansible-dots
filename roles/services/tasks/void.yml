@@ -8,7 +8,6 @@
       - elogind
       - chronyd
       - nanoklogd
-      - nix-daemon
       - socklog-unix
   block:
     - name: Ensure packages are installed via xbps
@@ -16,7 +15,6 @@
       community.general.xbps:
         name:
           - ufw
-          - nix
           - dbus
           - cronie
           - chrony
