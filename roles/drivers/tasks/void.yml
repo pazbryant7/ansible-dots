@@ -5,8 +5,8 @@
         packages:
           - mesa-dri
           - libglvnd
+          - intel-video-accel
           - mesa-vulkan-intel
-          - intel-media-driver
       amd:
         packages:
           - mesa-dri
